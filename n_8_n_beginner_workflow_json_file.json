@@ -1,0 +1,87 @@
+{
+  "name": "Lead Capture: Form → Sheets → Email",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "lead-form",
+        "responseMode": "onReceived"
+      },
+      "id": "1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [300, 300],
+      "webhookId": "lead-form-webhook"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "sheetId": "YOUR_GOOGLE_SHEET_ID",
+        "range": "Sheet1!A:D",
+        "options": {},
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{$json[\"name\"]}}",
+            "Email": "={{$json[\"email\"]}}",
+            "Message": "={{$json[\"message\"]}}",
+            "Date": "={{$now}}"
+          }
+        }
+      },
+      "id": "2",
+      "name": "Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [600, 300]
+    },
+    {
+      "parameters": {
+        "fromEmail": "your-email@gmail.com",
+        "toEmail": "={{$json[\"email\"]}}",
+        "subject": "Thank you for contacting us",
+        "message": "Hello {{$json[\"name\"]}}, Thank you for your message."
+      },
+      "id": "3",
+      "name": "Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"success\": true }"
+      },
+      "id": "4",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1200, 300]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [[{
+        "node": "Google Sheets",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Google Sheets": {
+      "main": [[{
+        "node": "Gmail",
+        "type": "main",
+        "index": 0
+      }]]
+    },
+    "Gmail": {
+      "main": [[{
+        "node": "Respond",
+        "type": "main",
+        "index": 0
+      }]]
+    }
+  },
+  "active": false
+}
